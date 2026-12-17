@@ -7,6 +7,20 @@ def get_connection():
     return sqlite3.connect(DB_PATH)
 
 
+def add_word(user_id, word, translation):
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO words (user_id, word, translation) VALUES (?, ?, ?)",
+            (user_id, word, translation),
+        )
+
+def get_words(user_id):
+    with get_connection() as conn:
+            return conn.execute(
+                 "SELECT word,translation FROM words WHERE user_id = ?",
+                 (user_id,),
+            ).fetchall()
+
 def create_tables():
     with get_connection() as conn:
         conn.execute("""
