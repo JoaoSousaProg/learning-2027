@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date, timedelta
 
 DB_PATH = "vocab.db"
 
@@ -15,11 +16,26 @@ def add_word(user_id, word, translation):
         )
 
 def get_words(user_id):
+    today = date
     with get_connection() as conn:
             return conn.execute(
                  "SELECT word,translation FROM words WHERE user_id = ?",
                  (user_id,),
             ).fetchall()
+
+def get_due_word(user_id):
+     with get_connection() as conn:
+            return conn.execute(
+                 "SELECT id,word,translation,interval_days FROM words WHERE user_id = ? and due_date<=date('now') order by due_date asc limit 1" ,
+                 (user_id,),
+            ).fetchone()
+
+def update_word(word_id, new_interval):
+     with get_connection() as conn:
+             return conn.execute(
+                  "UPDATE words SET interval_days = ?, due_date=? WHERE id = ?",
+                  (new_interval,(date.today()+timedelta(new_interval)).isoformat(),word_id)
+             )              
 
 def create_tables():
     with get_connection() as conn:

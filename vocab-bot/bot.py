@@ -1,9 +1,10 @@
 import os
 import db
-
+import scheduling
 from dotenv import load_dotenv
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+from telegram.ext import MessageHandler, filters
 
 load_dotenv()  # reads .env so os.getenv can find the token
 
@@ -31,7 +32,28 @@ async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for word , translation in words:
         reply += word + " = " + translation + "\n"
     await update.message.reply_text(f"WORD LIST: \n" + reply)
+
+async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    due_word = db.get_due_word(update.effective_user.id)
+    if due_word is None:
+        await update.message.reply_text("Nothing to review! :)")
+        return
+    word_id , word, translation, interval = due_word
+    context.user_data["current_quiz"] = (word_id,translation,interval)
+    await update.message.reply_text("What does "+ word + " mean?")
     
+async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    word_info =context.user_data.pop("current_quiz",None)
+    if word_info is None:
+         await update.message.reply_text("No open quiz! Use /quiz to open one")
+         return
+    word_id, translation, interval = word_info
+    if update.message.text.strip().lower() == translation.strip().lower():
+         db.update_word(word_id,scheduling.next_interval(interval,True))
+         await update.message.reply_text("Correct!")
+         return
+    db.update_word(word_id,scheduling.next_interval(interval,False))
+    await update.message.reply_text("Incorrect :(.. The correct translation is '" + translation + "'")
 
 
 
@@ -41,4 +63,6 @@ app = ApplicationBuilder().token(os.getenv("TELEGRAM_TOKEN")).build()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CommandHandler("add", add))
 app.add_handler(CommandHandler("list", list_words))
+app.add_handler(CommandHandler("quiz", quiz))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check_answer))
 app.run_polling()
