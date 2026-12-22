@@ -62,6 +62,13 @@ async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["current_quiz"] = (word_id,translation,interval)
     await update.message.reply_text("What does "+ word + " mean?")
 
+async def stop_quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    word = context.user_data.pop("current_quiz",None)
+    if word is None:
+         await update.message.reply_text("No quiz ongoing")
+         return
+    await update.message.reply_text("Quiz stopped")
+
 db.create_tables()
 app = ApplicationBuilder().token(os.getenv("TELEGRAM_TOKEN")).build()
 app.add_handler(CommandHandler("start", start))
