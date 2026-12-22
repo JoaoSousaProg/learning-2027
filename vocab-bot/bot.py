@@ -34,13 +34,9 @@ async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"WORD LIST: \n" + reply)
 
 async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    due_word = db.get_due_word(update.effective_user.id)
-    if due_word is None:
-        await update.message.reply_text("Nothing to review! :)")
-        return
-    word_id , word, translation, interval = due_word
-    context.user_data["current_quiz"] = (word_id,translation,interval)
-    await update.message.reply_text("What does "+ word + " mean?")
+    await ask_next_word(update,context)
+
+
     
 async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
     word_info =context.user_data.pop("current_quiz",None)
@@ -51,12 +47,20 @@ async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.message.text.strip().lower() == translation.strip().lower():
          db.update_word(word_id,scheduling.next_interval(interval,True))
          await update.message.reply_text("Correct!")
+         await ask_next_word(update,context)
          return
     db.update_word(word_id,scheduling.next_interval(interval,False))
     await update.message.reply_text("Incorrect :(.. The correct translation is '" + translation + "'")
+    await ask_next_word(update,context)
 
-
-
+async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    due_word = db.get_due_word(update.effective_user.id)
+    if due_word is None:
+        await update.message.reply_text("All done! :)")
+        return
+    word_id , word, translation, interval = due_word
+    context.user_data["current_quiz"] = (word_id,translation,interval)
+    await update.message.reply_text("What does "+ word + " mean?")
 
 db.create_tables()
 app = ApplicationBuilder().token(os.getenv("TELEGRAM_TOKEN")).build()
