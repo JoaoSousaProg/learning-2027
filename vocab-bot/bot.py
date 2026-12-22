@@ -69,6 +69,10 @@ async def stop_quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
          return
     await update.message.reply_text("Quiz stopped")
 
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    help_msg = "Here's what I can do:\n/add word = translation – save a new word\n/list – see all your words\n/quiz – practise your due words\n/stop – stop the current quiz"
+    await update.message.reply_text(help_msg)
+
 db.create_tables()
 app = ApplicationBuilder().token(os.getenv("TELEGRAM_TOKEN")).build()
 app.add_handler(CommandHandler("start", start))
@@ -76,5 +80,6 @@ app.add_handler(CommandHandler("add", add))
 app.add_handler(CommandHandler("list", list_words))
 app.add_handler(CommandHandler("stop", stop_quiz))
 app.add_handler(CommandHandler("quiz", quiz))
+app.add_handler(CommandHandler("help", help_command))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check_answer))
 app.run_polling()
