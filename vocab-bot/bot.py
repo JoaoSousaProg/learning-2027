@@ -90,6 +90,11 @@ async def stop_quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
          return
     await update.message.reply_text("Quiz stopped")
 
+async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    total = db.count_words(update.effective_user.id)
+    due = db.count_due_words(update.effective_user.id)
+    await update.message.reply_text(f"📚 {total} words · ⏰ {due} due today")
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     help_msg = "Here's what I can do:\n/add word = translation – save a new word\n/list – see all your words\n/quiz – practise your due words\n/stop – stop the current quiz"
     await update.message.reply_text(help_msg)
@@ -103,5 +108,6 @@ app.add_handler(CommandHandler("stop", stop_quiz))
 app.add_handler(CommandHandler("quiz", quiz))
 app.add_handler(CommandHandler("help", help_command))
 app.add_handler(CommandHandler("delete", delete))
+app.add_handler(CommandHandler("stats", stats))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check_answer))
 app.run_polling()
