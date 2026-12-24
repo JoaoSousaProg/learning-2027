@@ -47,7 +47,22 @@ def update_word(word_id, new_interval):
              return conn.execute(
                   "UPDATE words SET interval_days = ?, due_date=? WHERE id = ?",
                   (new_interval,(date.today()+timedelta(new_interval)).isoformat(),word_id)
-             )              
+             )  
+
+
+def count_words(user_id):
+     with get_connection() as conn:
+             return conn.execute(
+                  "SELECT COUNT(*) FROM words WHERE user_id = ?",
+                  (user_id,)
+             ).fetchone()[0]
+
+def count_due_words(user_id):
+     with get_connection() as conn:
+             return conn.execute(
+                  "SELECT COUNT(*) FROM words WHERE user_id = ? AND due_date<=date('now')",
+                  (user_id,)
+             ).fetchone()[0]
 
 def create_tables():
     with get_connection() as conn:
