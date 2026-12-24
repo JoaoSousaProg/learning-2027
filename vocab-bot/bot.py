@@ -60,6 +60,8 @@ async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await ask_next_word(update,context)
 
+async def rquiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await ask_next_word(update,context,True)
 
     
 async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -67,24 +69,28 @@ async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if word_info is None:
          await update.message.reply_text("No open quiz! Use /quiz to open one")
          return
-    word_id, translation, interval = word_info
-    if update.message.text.strip().lower() == translation.strip().lower():
+    word_id, answer, interval, reversed = word_info
+    if update.message.text.strip().lower() == answer.strip().lower():
          db.update_word(word_id,scheduling.next_interval(interval,True))
          await update.message.reply_text("Correct!")
-         await ask_next_word(update,context)
+         await ask_next_word(update,context,reversed)
          return
     db.update_word(word_id,scheduling.next_interval(interval,False))
-    await update.message.reply_text("Incorrect :(.. The correct translation is '" + translation + "'")
-    await ask_next_word(update,context)
+    await update.message.reply_text("Incorrect :(.. The correct answer is '" + answer + "'")
+    await ask_next_word(update,context,reversed)
 
-async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE, reverse=False):
     due_word = db.get_due_word(update.effective_user.id)
     if due_word is None:
         await update.message.reply_text("All done! :)")
         return
     word_id , word, translation, interval = due_word
-    context.user_data["current_quiz"] = (word_id,translation,interval)
-    await update.message.reply_text("What does "+ word + " mean?")
+    if not reverse:
+        context.user_data["current_quiz"] = (word_id,translation,interval,reverse)
+        await update.message.reply_text("What does "+ word + " mean?")
+        return
+    context.user_data["current_quiz"] = (word_id,word,interval,reverse)
+    await update.message.reply_text("What is the translation for "+ translation + "?")
 
 async def stop_quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     word = context.user_data.pop("current_quiz",None)
@@ -109,6 +115,7 @@ app.add_handler(CommandHandler("add", add))
 app.add_handler(CommandHandler("list", list_words))
 app.add_handler(CommandHandler("stop", stop_quiz))
 app.add_handler(CommandHandler("quiz", quiz))
+app.add_handler(CommandHandler("rquiz", rquiz))
 app.add_handler(CommandHandler("help", help_command))
 app.add_handler(CommandHandler("delete", delete))
 app.add_handler(CommandHandler("stats", stats))
