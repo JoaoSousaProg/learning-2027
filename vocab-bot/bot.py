@@ -33,6 +33,9 @@ async def add(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def delete(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if "current_quiz" in context.user_data:
+        await update.message.reply_text(f"Please  finish your quiz before deleting a word")
+        return
     word = " ".join(context.args)
     if not word:
         await update.message.reply_text(f"No word inserted - Try /delete kucing")
