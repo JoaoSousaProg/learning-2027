@@ -9,11 +9,15 @@ def get_connection():
 
 
 def add_word(user_id, word, translation):
-    with get_connection() as conn:
-        conn.execute(
-            "INSERT INTO words (user_id, word, translation) VALUES (?, ?, ?)",
-            (user_id, word, translation),
-        )
+    try:
+        with get_connection() as conn:
+            conn.execute(
+                "INSERT INTO words (user_id, word, translation) VALUES (?, ?, ?)",
+                (user_id, word, translation),
+            )
+        return True
+    except(sqlite3.IntegrityError):
+         return False
 
 def get_words(user_id):
     today = date
@@ -46,6 +50,7 @@ def create_tables():
                 word          TEXT    NOT NULL,
                 translation   TEXT    NOT NULL,
                 interval_days INTEGER NOT NULL DEFAULT 1,
-                due_date      TEXT    NOT NULL DEFAULT (date('now'))
+                due_date      TEXT    NOT NULL DEFAULT (date('now')),
+                UNIQUE (user_id,word)
             )
         """)
