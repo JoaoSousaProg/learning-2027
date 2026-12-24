@@ -14,13 +14,23 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def add(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    text = " ".join(context.args)          # "/add kucing = cat" → "kucing = cat"
-    if "=" not in text:
-        await update.message.reply_text("Use it like this: /add kucing = cat")
+    lines = update.message.text.removeprefix("/add").splitlines()
+    words_saved = 0
+    duplicates = 0
+    for line in lines:        # "/add kucing = cat" → "kucing = cat"
+        if "=" not in line:
+            continue
+        word, translation = [part.strip() for part in line.split("=", 1)]
+        if translation and word:
+            if db.add_word(update.effective_user.id, word, translation):
+                words_saved+=1
+            else : duplicates +=1
+    if words_saved == 0 and duplicates == 0:
+        await update.message.reply_text("No words saved. Try like this - /add kucing = cat")
         return
-    word, translation = [part.strip() for part in text.split("=", 1)]
-    db.add_word(update.effective_user.id, word, translation)
-    await update.message.reply_text(f"Saved: {word} = {translation} ✅")
+    await update.message.reply_text(f"Saved " + str(words_saved) + " words | " + str(duplicates) + " skipped ✅")
+
+    
 
 
 async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
