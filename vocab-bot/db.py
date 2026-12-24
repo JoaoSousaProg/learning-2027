@@ -19,6 +19,14 @@ def add_word(user_id, word, translation):
     except(sqlite3.IntegrityError):
          return False
 
+def delete_word(user_id, word):
+        with get_connection() as conn:
+            cursor = conn.execute(
+                "DELETE FROM words WHERE user_id = ? AND word = ?",
+                (user_id, word),
+            )
+            return cursor.rowcount
+
 def get_words(user_id):
     today = date
     with get_connection() as conn:
