@@ -30,6 +30,17 @@ async def add(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     await update.message.reply_text(f"Saved " + str(words_saved) + " words | " + str(duplicates) + " skipped ✅")
 
+
+
+async def delete(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    word = " ".join(context.args)
+    if not word:
+        await update.message.reply_text(f"No word inserted - Try /delete kucing")
+        return
+    if db.delete_word(update.effective_user.id,word) == 1:
+        await update.message.reply_text(f"Deleted word " + word + " ✅")
+        return
+    await update.message.reply_text(word + " has not been found")
     
 
 
@@ -91,5 +102,6 @@ app.add_handler(CommandHandler("list", list_words))
 app.add_handler(CommandHandler("stop", stop_quiz))
 app.add_handler(CommandHandler("quiz", quiz))
 app.add_handler(CommandHandler("help", help_command))
+app.add_handler(CommandHandler("delete", delete))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check_answer))
 app.run_polling()
