@@ -23,6 +23,14 @@ def get_user_stats(user_id: int):
     return {"total": db.count_words(user_id), "due": db.count_due_words(user_id)}
 
 
+@app.get("/users/{user_id}/due")
+def get_user_next_due_word(user_id: int):
+    item = db.get_due_word(user_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="No due words")
+    word_id,word,translation,interval_days = item
+    return {"id": word_id, "word": word, "translation": translation, "interval_days": interval_days}
+
 class WordItem(BaseModel):
     word: str
     translation: str
