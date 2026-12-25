@@ -1,7 +1,10 @@
 import sqlite3
 from datetime import date, timedelta
+from dotenv import load_dotenv
+import os
 
-DB_PATH = "C:/Users/jfs/jfs/code/learning-2027/vocab-bot/vocab.db"
+load_dotenv()
+DB_PATH = os.getenv("DB_PATH")
 
 
 def get_connection():
