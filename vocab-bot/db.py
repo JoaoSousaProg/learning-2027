@@ -28,7 +28,6 @@ def delete_word(user_id, word):
             return cursor.rowcount
 
 def get_words(user_id):
-    today = date
     with get_connection() as conn:
             return conn.execute(
                  "SELECT word,translation FROM words WHERE user_id = ?",

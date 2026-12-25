@@ -28,22 +28,23 @@ async def add(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if words_saved == 0 and duplicates == 0:
         await update.message.reply_text("No words saved. Try like this - /add kucing = cat")
         return
-    await update.message.reply_text(f"Saved " + str(words_saved) + " words | " + str(duplicates) + " skipped ✅")
+    word_or_words = "word" if words_saved == 1 else "words"
+    await update.message.reply_text(f"Saved {words_saved} {word_or_words} | {duplicates} skipped ✅")
 
 
 
 async def delete(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if "current_quiz" in context.user_data:
-        await update.message.reply_text(f"Please  finish your quiz before deleting a word")
+        await update.message.reply_text("Please finish your quiz before deleting a word")
         return
     word = " ".join(context.args)
     if not word:
-        await update.message.reply_text(f"No word inserted - Try /delete kucing")
+        await update.message.reply_text("No word inserted - Try /delete kucing")
         return
     if db.delete_word(update.effective_user.id,word) == 1:
-        await update.message.reply_text(f"Deleted word " + word + " ✅")
+        await update.message.reply_text(f"Deleted word {word} ✅")
         return
-    await update.message.reply_text(word + " has not been found")
+    await update.message.reply_text(f"{word} has not been found")
     
 
 
@@ -55,7 +56,7 @@ async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return                     
     for word , translation in words:
         reply += word + " = " + translation + "\n"
-    await update.message.reply_text(f"WORD LIST: \n" + reply)
+    await update.message.reply_text(f"WORD LIST: \n{reply}")
 
 async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await ask_next_word(update,context)
@@ -67,7 +68,7 @@ async def rquiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
     word_info =context.user_data.pop("current_quiz",None)
     if word_info is None:
-         await update.message.reply_text("No open quiz! Use /quiz to open one")
+         await update.message.reply_text("No open quiz! Use /quiz or /rquiz to open one")
          return
     word_id, answer, interval, reversed = word_info
     if update.message.text.strip().lower() == answer.strip().lower():
@@ -76,7 +77,7 @@ async def check_answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
          await ask_next_word(update,context,reversed)
          return
     db.update_word(word_id,scheduling.next_interval(interval,False))
-    await update.message.reply_text("Incorrect :(.. The correct answer is '" + answer + "'")
+    await update.message.reply_text(f"Incorrect :(.. The correct answer is '{answer}'")
     await ask_next_word(update,context,reversed)
 
 async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE, reverse=False):
@@ -87,10 +88,10 @@ async def ask_next_word(update: Update, context: ContextTypes.DEFAULT_TYPE, reve
     word_id , word, translation, interval = due_word
     if not reverse:
         context.user_data["current_quiz"] = (word_id,translation,interval,reverse)
-        await update.message.reply_text("What does "+ word + " mean?")
+        await update.message.reply_text(f"What does {word} mean?")
         return
     context.user_data["current_quiz"] = (word_id,word,interval,reverse)
-    await update.message.reply_text("What is the translation for "+ translation + "?")
+    await update.message.reply_text(f"What is the translation for {translation}?")
 
 async def stop_quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     word = context.user_data.pop("current_quiz",None)
