@@ -18,3 +18,7 @@ jobs:
       - name: Bot tests
         working-directory: vocab-bot
         run: uv run pytest
+        
+      - name: Core tests
+        working-directory: vocab-core
+        run: uv run pytest
