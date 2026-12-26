@@ -173,6 +173,7 @@ source = { editable = "." }
 dependencies = [
     { name = "python-dotenv" },
     { name = "python-telegram-bot" },
+    { name = "vocab-core" },
 ]
 
 [package.dev-dependencies]
@@ -184,7 +185,13 @@ dev = [
 requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "python-telegram-bot", specifier = ">=22.8" },
+    { name = "vocab-core", editable = "../vocab-core" },
 ]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+
+[[package]]
+name = "vocab-core"
+version = "0.1.0"
+source = { editable = "../vocab-core" }

@@ -1,5 +1,5 @@
 import os
-import db
+import vocab_core.db as db
 import scheduling
 from dotenv import load_dotenv
 from telegram import Update
@@ -54,8 +54,8 @@ async def list_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not words:
         await update.message.reply_text("No words to lookup! Try adding some :)")
         return                     
-    for word , translation in words:
-        reply += word + " = " + translation + "\n"
+    for item in words:
+        reply += f"{item["word"]} = {item["translation"]}\n"
     await update.message.reply_text(f"WORD LIST: \n{reply}")
 
 async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
