@@ -4,7 +4,7 @@ os.environ["DB_PATH"] = "test.db"
 if os.path.exists("test.db"):
     os.remove("test.db")
 from main import app
-import db
+import vocab_core.db as db
 
 db.create_tables()
 

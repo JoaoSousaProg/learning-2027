@@ -1,11 +1,13 @@
 import sqlite3
 from datetime import date, timedelta
+import os
 
-DB_PATH = "vocab.db"
+
 
 
 def get_connection():
-    return sqlite3.connect(DB_PATH)
+    db_path = os.getenv("DB_PATH","vocab.db")
+    return sqlite3.connect(db_path)
 
 
 def add_word(user_id, word, translation):
@@ -29,10 +31,12 @@ def delete_word(user_id, word):
 
 def get_words(user_id):
     with get_connection() as conn:
-            return conn.execute(
+            rows = conn.execute(
                  "SELECT word,translation FROM words WHERE user_id = ?",
                  (user_id,),
             ).fetchall()
+            return  [{"word": pair[0], "translation": pair[1]} for pair in rows]
+
 
 def get_due_word(user_id):
      with get_connection() as conn:
@@ -62,6 +66,13 @@ def count_due_words(user_id):
                   "SELECT COUNT(*) FROM words WHERE user_id = ? AND due_date<=date('now')",
                   (user_id,)
              ).fetchone()[0]
+
+def get_user_ids():
+     with get_connection() as conn:
+             rows = conn.execute(
+                  "SELECT DISTINCT user_id FROM words",
+             ).fetchall()
+             return  [pair[0] for pair in rows]
 
 def create_tables():
     with get_connection() as conn:

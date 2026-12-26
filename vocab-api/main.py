@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-import db
+import vocab_core.db as db
 
 app = FastAPI()
 

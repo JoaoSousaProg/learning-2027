@@ -1358,6 +1358,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "python-dotenv" },
+    { name = "vocab-core" },
 ]
 
 [package.dev-dependencies]
@@ -1369,10 +1370,16 @@ dev = [
 requires-dist = [
     { name = "fastapi", extras = ["standard"], specifier = ">=0.168.4" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "vocab-core", editable = "../vocab-core" },
 ]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+
+[[package]]
+name = "vocab-core"
+version = "0.1.0"
+source = { editable = "../vocab-core" }
 
 [[package]]
 name = "watchfiles"
