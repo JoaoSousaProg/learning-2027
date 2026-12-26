@@ -13,7 +13,7 @@ def add_word(user_id, word, translation):
         with get_connection() as conn:
             conn.execute(
                 "INSERT INTO words (user_id, word, translation) VALUES (?, ?, ?)",
-                (user_id, word, translation),
+                (user_id, word.strip().lower(), translation.strip().lower()),
             )
         return True
     except(sqlite3.IntegrityError):
@@ -23,7 +23,7 @@ def delete_word(user_id, word):
         with get_connection() as conn:
             cursor = conn.execute(
                 "DELETE FROM words WHERE user_id = ? AND word = ?",
-                (user_id, word),
+                (user_id, word.strip().lower()),
             )
             return cursor.rowcount
 
