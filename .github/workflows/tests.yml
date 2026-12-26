@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+
+      - name: API tests
+        working-directory: vocab-api
+        run: uv run pytest
+
+      - name: Bot tests
+        working-directory: vocab-bot
+        run: uv run pytest
