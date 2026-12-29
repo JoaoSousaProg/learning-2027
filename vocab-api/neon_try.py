@@ -58,3 +58,12 @@ def update_word(word_id, new_interval):
             "UPDATE words SET interval_days = %s, due_date = CURRENT_DATE + %s WHERE id = %s",
             (new_interval, new_interval, word_id),
         )
+
+
+add_word(1, "kucing", "cat")
+
+due = get_due_word(1)
+print(due)            # (id, 'kucing', 'cat', 1)
+
+update_word(due[0], 3)
+print(get_due_word(1))
