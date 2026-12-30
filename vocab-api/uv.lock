@@ -1456,7 +1456,10 @@ dependencies = [
 requires-dist = [{ name = "psycopg", extras = ["binary"], specifier = ">=3.3.11" }]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "python-dotenv", specifier = ">=1.2.5" },
+]
 
 [[package]]
 name = "watchfiles"

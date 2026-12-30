@@ -1,9 +1,17 @@
 import os
-os.environ["DB_PATH"] = "test_core.db"
-if os.path.exists("test_core.db"):
-    os.remove("test_core.db")
+from dotenv import load_dotenv
+
+load_dotenv()
+
+os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 
 from vocab_core import db
+
+
+with db.get_connection() as conn:
+    conn.execute(
+        "DROP TABLE IF EXISTS words"
+    )
 
 db.create_tables()
 

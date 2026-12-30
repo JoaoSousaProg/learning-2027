@@ -1,12 +1,18 @@
 from fastapi.testclient import TestClient
 import os
-os.environ["DB_PATH"] = "test.db"
-if os.path.exists("test.db"):
-    os.remove("test.db")
 from main import app
 import vocab_core.db as db
 
+os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
+
+with db.get_connection() as conn:
+    conn.execute(
+        "DROP TABLE IF EXISTS words"
+    )
+
 db.create_tables()
+
+
 
 
 
