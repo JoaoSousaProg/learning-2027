@@ -1,7 +1,9 @@
 name: tests
-
+concurrency:
+  group: neon-tests
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
