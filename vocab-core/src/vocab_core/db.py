@@ -1,30 +1,29 @@
-import sqlite3
-from datetime import date, timedelta
 import os
+import psycopg
 
 
 
 
 def get_connection():
-    db_path = os.getenv("DB_PATH","vocab.db")
-    return sqlite3.connect(db_path)
+    database_url = os.getenv("DATABASE_URL")
+    return psycopg.connect(database_url)
 
 
 def add_word(user_id, word, translation):
     try:
         with get_connection() as conn:
             conn.execute(
-                "INSERT INTO words (user_id, word, translation) VALUES (?, ?, ?)",
+                "INSERT INTO words (user_id, word, translation) VALUES (%s, %s, %s)",
                 (user_id, word.strip().lower(), translation.strip().lower()),
             )
         return True
-    except(sqlite3.IntegrityError):
-         return False
+    except(psycopg.errors.UniqueViolation):
+        return False
 
 def delete_word(user_id, word):
         with get_connection() as conn:
             cursor = conn.execute(
-                "DELETE FROM words WHERE user_id = ? AND word = ?",
+                "DELETE FROM words WHERE user_id = %s AND word = %s",
                 (user_id, word.strip().lower()),
             )
             return cursor.rowcount
@@ -32,38 +31,38 @@ def delete_word(user_id, word):
 def get_words(user_id):
     with get_connection() as conn:
             rows = conn.execute(
-                 "SELECT word,translation FROM words WHERE user_id = ?",
+                 "SELECT word,translation FROM words WHERE user_id = %s",
                  (user_id,),
             ).fetchall()
-            return  [{"word": pair[0], "translation": pair[1]} for pair in rows]
+            return  [{"word": w, "translation": t} for w, t in rows]
 
 
 def get_due_word(user_id):
      with get_connection() as conn:
             return conn.execute(
-                 "SELECT id,word,translation,interval_days FROM words WHERE user_id = ? and due_date<=date('now') order by due_date asc limit 1" ,
+                 "SELECT id,word,translation,interval_days FROM words WHERE user_id = %s and due_date<=CURRENT_DATE order by due_date asc limit 1" ,
                  (user_id,),
             ).fetchone()
 
 def update_word(word_id, new_interval):
      with get_connection() as conn:
-             return conn.execute(
-                  "UPDATE words SET interval_days = ?, due_date=? WHERE id = ?",
-                  (new_interval,(date.today()+timedelta(new_interval)).isoformat(),word_id)
-             )  
+        conn.execute(
+            "UPDATE words SET interval_days = %s, due_date = CURRENT_DATE + %s WHERE id = %s",
+            (new_interval, new_interval, word_id),
+        )
 
 
 def count_words(user_id):
      with get_connection() as conn:
              return conn.execute(
-                  "SELECT COUNT(*) FROM words WHERE user_id = ?",
+                  "SELECT COUNT(*) FROM words WHERE user_id = %s",
                   (user_id,)
              ).fetchone()[0]
 
 def count_due_words(user_id):
      with get_connection() as conn:
              return conn.execute(
-                  "SELECT COUNT(*) FROM words WHERE user_id = ? AND due_date<=date('now')",
+                  "SELECT COUNT(*) FROM words WHERE user_id = %s AND due_date<=CURRENT_DATE",
                   (user_id,)
              ).fetchone()[0]
 
@@ -78,12 +77,12 @@ def create_tables():
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS words (
-                id            INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id       INTEGER NOT NULL,
+                id            SERIAL PRIMARY KEY,
+                user_id       BIGINT NOT NULL,
                 word          TEXT    NOT NULL,
                 translation   TEXT    NOT NULL,
                 interval_days INTEGER NOT NULL DEFAULT 1,
-                due_date      TEXT    NOT NULL DEFAULT (date('now')),
+                due_date DATE NOT NULL DEFAULT CURRENT_DATE,
                 UNIQUE (user_id,word)
             )
         """)

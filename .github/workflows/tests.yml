@@ -1,11 +1,15 @@
 name: tests
-
+concurrency:
+  group: neon-tests
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   test:
+    env:
+        TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,3 +26,4 @@ jobs:
       - name: Core tests
         working-directory: vocab-core
         run: uv run pytest
+
